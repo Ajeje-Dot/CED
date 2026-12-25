@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <Texture Id="CedConsole_Dif" Path="Data/CedConsole.png" />
+    <Texture Id="CedConsoleLit_Dif" Path="Data/CedConsoleLit.png" />
+    <Texture Id="CedBay1_Dif" Path="Data/CedBay1.png" />
+    <Texture Id="CedDrone1_Dif" Path="Data/CedDrone1.png" />
+    <Texture Id="CedDroneRight1_Dif" Path="Data/CedDroneRight1.png" />
+    <Texture Id="CedBlades1_Dif" Path="Data/CedBlades1.png" />
+    <Texture Id="CedDroneLeft1_Dif" Path="Data/CedDroneLeft1.png" />
+    <Texture Id="CedBay2_Dif" Path="Data/CedBay2.png" />
+    <Texture Id="CedDrone2_Dif" Path="Data/CedDrone2.png" />
+    <Texture Id="CedDroneLeft2_Dif" Path="Data/CedDroneLeft2.png" />
+    <Texture Id="CedDroneTitanium_Dif" Path="Data/CedDroneTitanium.png" />
+    <Texture Id="CedDroneTitaniumLeft_Dif" Path="Data/CedDroneTitaniumLeft.png" />
+    <Texture Id="CedJet_Dif" Path="Data/CedJet.png" />
+    <Texture Id="CedPing_Dif" Path="Data/CedPing.png" />
+    <Texture Id="CedLamp_Dif" Path="Data/CedLamp.png" />
+    <Texture Id="CedCable_Dif" Path="Data/CedCable.png" />
+
+    <!-- Inside the vessel: where the sailor sits. -->
+    <CedConsole Id="CedConsole" Skill="Engineering" Tier="2" Category="Device">
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <BasePowerUsage Value="2" />
+        <DisplayName Value="C.E.D. Console" />
+        <PrefabSummary>Flies the cave explorer drone of a C.E.D. Bay. Someone has to operate it: keep them selected, R leaves the bay and docks again, WASD flies, Q detaches the cable.</PrefabSummary>
+        <Sprite PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="0">
+            <TextureRef Id="CedConsole_Dif" />
+        </Sprite>
+        <!-- Sign, screen and buttons: only with power. -->
+        <Sprite Name="Lit" PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="CedConsoleLit_Dif" />
+        </Sprite>
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0.5" />
+                <Size X="1" Y="2" />
+            </BoxCollider>
+        </Colliders>
+        <ResourceRequirement Quantity="4">
+            <ThingRef Id="Steel"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="SteelScrews"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="1">
+            <ThingRef Id="Electronics"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="Wire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageIronCopper" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+        </InteractCells>
+    </CedConsole>
+
+    <!-- Drones: the second is made from the first, the titanium one from the second. The bench needed follows Tier: 2 is the
+         Advanced Crafting Bench, 4 the Fabricator, only for the titanium one. -->
+    <CedDrone Id="CedDrone1" Tier="2" Category="Equipment" Price="400" BatterySeconds="126" Speed="5" Sight="5" SightAhead="10" Light="1" PingMetres="0" TurnsPerSecond="2" Blades="3">
+        <SlotTypeRef Id="Tool" />
+        <DisplayName Value="C.E.D. Mk I" />
+        <PrefabSummary>A small drone to look into caves before the crew goes in. Dock it in a C.E.D. Bay and fly it from a C.E.D. Console.</PrefabSummary>
+        <ItemTypeFlag Type="Equipment" />
+        <ItemCharge CapacityKwh="10.5" DrawKw="0" />
+        <RightTexture Id="CedDroneRight1_Dif" />
+        <LeftTexture Id="CedDroneLeft1_Dif" />
+        <BladesTexture Id="CedBlades1_Dif" />
+        <PhysicsProperties ImpactSound="MetalDenseLarge">
+            <Buoyancy>
+                <!-- Sinks at about 1.6 metres a second. -->
+                <Force Value="-9" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Crafting TimeSec="40" ItemsMade="1" Process="Crafting">
+            <Resource Quantity="4">
+                <ThingRef Id="Steel"/>
+            </Resource>
+            <Resource Quantity="1">
+                <ThingRef Id="Electronics"/>
+            </Resource>
+            <Resource Quantity="1">
+                <ThingRef Id="Glass"/>
+            </Resource>
+            <Resource Quantity="2">
+                <ThingRef Id="Wire"/>
+            </Resource>
+        </Crafting>
+        <Sprite SizeX="1.0125" SizeY="0.75" Layer="Items" Order="0">
+            <TextureRef Id="CedDrone1_Dif" />
+        </Sprite>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12" Rotation="0">
+                <Offset X="0" Y="0" />
+                <Size X="0.8" Y="0.45" />
+                <Direction Value="1" />
+            </CapsuleCollider>
+        </Colliders>
+    </CedDrone>
+    <CedDrone Id="CedDrone2" Tier="2" Category="Equipment" Price="1200" BatterySeconds="158" Speed="6" Sight="4" SightAhead="8" Light="0.6" PingMetres="25">
+        <SlotTypeRef Id="Tool" />
+        <DisplayName Value="C.E.D. Mk II" />
+        <PrefabSummary>Made from a Mk I, for deep water: faster, with a longer battery and a sonar. To power it, our engineers took energy from the main light, so it sees less than the Mk I. But it feels the whole cave: every ping draws the walls around it and marks the minerals it can reach. Sharks can hear it, though. Dock it in a C.E.D. Bay and fly it from a C.E.D. Console.</PrefabSummary>
+        <ItemTypeFlag Type="Equipment" />
+        <ItemCharge CapacityKwh="13.17" DrawKw="0" />
+        <RightTexture Id="CedDrone2_Dif" />
+        <LeftTexture Id="CedDroneLeft2_Dif" />
+        <JetTexture Id="CedJet_Dif" />
+        <PingTexture Id="CedPing_Dif" />
+        <PhysicsProperties ImpactSound="MetalDenseLarge">
+            <Buoyancy>
+                <!-- Sinks at about 1.6 metres a second. -->
+                <Force Value="-9" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Crafting TimeSec="60" ItemsMade="1" Process="Crafting">
+            <Resource Quantity="1">
+                <ThingRef Id="CedDrone1"/>
+            </Resource>
+            <Resource Quantity="4">
+                <ThingRef Id="Alloys"/>
+            </Resource>
+            <Resource Quantity="2">
+                <ThingRef Id="Electronics"/>
+            </Resource>
+            <Resource Quantity="2">
+                <ThingRef Id="Glass"/>
+            </Resource>
+        </Crafting>
+        <Sprite SizeX="1.0125" SizeY="0.75" Layer="Items" Order="0">
+            <TextureRef Id="CedDrone2_Dif" />
+        </Sprite>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12" Rotation="0">
+                <Offset X="0" Y="0" />
+                <Size X="0.8" Y="0.45" />
+                <Direction Value="1" />
+            </CapsuleCollider>
+        </Colliders>
+    </CedDrone>
+    <CedDrone Id="CedDroneTitanium" Tier="4" Category="Equipment" Price="3100" BatterySeconds="210" Speed="6" Sight="4" SightAhead="8" Light="0.6" PingMetres="30">
+        <SlotTypeRef Id="Tool" />
+        <DisplayName Value="C.E.D. Mk II Titanium" />
+        <PrefabSummary>A Mk II refitted with titanium. A much bigger battery, 52 seconds more off the cable, and a sonar that feels 30 metres of rock instead of 25: for the deepest caves. Same weak light. Dock it in a C.E.D. Bay and fly it from a C.E.D. Console.</PrefabSummary>
+        <ItemTypeFlag Type="Equipment" />
+        <ItemCharge CapacityKwh="17.5" DrawKw="0" />
+        <RightTexture Id="CedDroneTitanium_Dif" />
+        <LeftTexture Id="CedDroneTitaniumLeft_Dif" />
+        <JetTexture Id="CedJet_Dif" />
+        <PingTexture Id="CedPing_Dif" />
+        <PhysicsProperties ImpactSound="MetalDenseLarge">
+            <Buoyancy>
+                <!-- Sinks at about 1.6 metres a second. -->
+                <Force Value="-9" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Crafting TimeSec="90" ItemsMade="1" Process="Crafting">
+            <Resource Quantity="1">
+                <ThingRef Id="CedDrone2"/>
+            </Resource>
+            <Resource Quantity="6">
+                <ThingRef Id="AdvancedAlloys"/>
+            </Resource>
+            <Resource Quantity="3">
+                <ThingRef Id="Electronics"/>
+            </Resource>
+        </Crafting>
+        <Sprite SizeX="1.0125" SizeY="0.75" Layer="Items" Order="0">
+            <TextureRef Id="CedDroneTitanium_Dif" />
+        </Sprite>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12" Rotation="0">
+                <Offset X="0" Y="0" />
+                <Size X="0.8" Y="0.45" />
+                <Direction Value="1" />
+            </CapsuleCollider>
+        </Colliders>
+    </CedDrone>
+    <!-- Bays: under the hull only, one cell in open water with a hull block above. The tier is the length of the cable. -->
+    <CedBay Id="CedBay" Tier="2" Category="Device" WorksInWater="true" Slots="1" CableMetres="80">
+        <!-- The bay charges the drone itself, with the power of its cable (1 kW with a full drone, 5 while it charges or flies on the cable, 0 without): the game's own charging is all but off. -->
+        <ChargePowerUsage Value="0.0001" />
+        <SlotIcon>
+            <TextureRef Id="PowerOverlayIcon" />
+        </SlotIcon>
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <Placement Rule="UseBlocked" />
+        <DisplayName Value="C.E.D. Bay Mk I" />
+        <PrefabSummary>80 metres of cable. Holds one cave explorer drone of any kind: a sailor docks it, and it charges here. Goes outside, under the hull, and takes its power from a cable in the hull above it. Needs a C.E.D. Console aboard.</PrefabSummary>
+        <Sprite Name="Bay" Exterior="true" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="CedBay1_Dif" />
+        </Sprite>
+        <LampTexture Id="CedLamp_Dif" />
+        <CableTexture Id="CedCable_Dif" />
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0" />
+                <Size X="1" Y="1" />
+            </BoxCollider>
+        </Colliders>
+        <ResourceRequirement Quantity="6">
+            <ThingRef Id="Steel"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="4">
+            <ThingRef Id="SteelScrews"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="5">
+            <ThingRef Id="Wire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageIronCopper" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+            <Cell X="-1" Y="0" />
+            <Cell X="1" Y="0" />
+            <Cell X="0" Y="-1" />
+            <Cell X="-1" Y="-1" />
+            <Cell X="1" Y="-1" />
+        </InteractCells>
+    </CedBay>
+    <CedBay Id="CedBay2" Tier="3" Category="Device" WorksInWater="true" Slots="1" CableMetres="120">
+        <!-- The bay charges the drone itself, with the power of its cable (1 kW with a full drone, 5 while it charges or flies on the cable, 0 without): the game's own charging is all but off. -->
+        <ChargePowerUsage Value="0.0001" />
+        <SlotIcon>
+            <TextureRef Id="PowerOverlayIcon" />
+        </SlotIcon>
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <Placement Rule="UseBlocked" />
+        <DisplayName Value="C.E.D. Bay Mk II" />
+        <PrefabSummary>120 metres of cable. Holds one cave explorer drone of any kind: a sailor docks it, and it charges here. Goes outside, under the hull, and takes its power from a cable in the hull above it. Needs a C.E.D. Console aboard.</PrefabSummary>
+        <Sprite Name="Bay" Exterior="true" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="CedBay2_Dif" />
+        </Sprite>
+        <LampTexture Id="CedLamp_Dif" />
+        <CableTexture Id="CedCable_Dif" />
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0" />
+                <Size X="1" Y="1" />
+            </BoxCollider>
+        </Colliders>
+        <ResourceRequirement Quantity="8">
+            <ThingRef Id="Alloys"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="1">
+            <ThingRef Id="Electronics"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="6">
+            <ThingRef Id="Wire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageIronCopper" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+            <Cell X="-1" Y="0" />
+            <Cell X="1" Y="0" />
+            <Cell X="0" Y="-1" />
+            <Cell X="-1" Y="-1" />
+            <Cell X="1" Y="-1" />
+        </InteractCells>
+    </CedBay>
+</Defs>
