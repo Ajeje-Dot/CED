@@ -153,8 +153,17 @@ internal sealed class DroneSonar
             float2 spot = WorldDraw.WorldToScreen(at);
             if (strength > 0f && WorldDraw.IsOnScreen(spot))
             {
-                draw.AddCircleFilled(spot, 4f, Yellow(strength), 16);
-                draw.AddCircle(spot, 8f + 4f * (1f - strength), Yellow(strength * 0.6f), 24, 2f);
+                // Green: it will be mined. A yellow ring: seen, and left there. A yellow dot: never seen.
+                VeinState state = Veins.StateOf(source);
+                float around = 8f + 4f * (1f - strength);
+                if (state == VeinState.Seen)
+                {
+                    draw.AddCircle(spot, around, Yellow(strength), 24, 2f);
+                    continue;
+                }
+                bool marked = state == VeinState.Marked;
+                draw.AddCircleFilled(spot, 4f, marked ? Green(strength) : Yellow(strength), 16);
+                draw.AddCircle(spot, around, marked ? Green(strength * 0.6f) : Yellow(strength * 0.6f), 24, 2f);
             }
         }
     }
@@ -239,6 +248,8 @@ internal sealed class DroneSonar
     private static ImColor8 Blue(float strength) => new(51, 217, 255, Alpha(strength));
 
     private static ImColor8 Yellow(float strength) => new(255, 219, 89, Alpha(strength));
+
+    private static ImColor8 Green(float strength) => new(70, 255, 90, Alpha(strength));
 
     private static byte Alpha(float strength) => (byte)(Math.Clamp(strength, 0f, 1f) * 255f);
 }

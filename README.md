@@ -4,7 +4,7 @@
 
 A small drone for Torpedia that looks into caves before your crew does. A sailor flies it from a console aboard. It lights up the cave, clears the fog, and shows you which veins are worth a dive.
 
-Version 1.0.0. Made for Torpedia 0.1.6091 and [TorpediaML](https://github.com/NitroEvil/TorpediaML) 0.6.0. It works well with [DiveDeep](https://github.com/Ajeje-Dot/DiveDeep), which makes the sea much deeper.
+Version 1.1.5. Made for Torpedia 0.1.6091 and [TorpediaML](https://github.com/NitroEvil/TorpediaML) 0.6.0. It works well with [DiveDeep](https://github.com/Ajeje-Dot/DiveDeep), which makes the sea much deeper.
 
 ## How to use it
 
@@ -32,12 +32,15 @@ While you fly you can still give orders such as Harvest (H): mark what the drone
 | Battery off the cable | 2:06 | 2:38 | 3:30 |
 | Speed | 5 m/s | 6 m/s | 6 m/s |
 | Sight ahead / around | 10 / 5 m | 8 / 4 m | 8 / 4 m |
+| Recognises a vein within | 10 m | 8 m | 8 m |
 | Light | 100% | 60% | 60% |
 | Sonar | - | 25 m | 30 m |
 | Bench | Advanced Crafting Bench | Advanced Crafting Bench | Fabricator |
 | Made of | 4 Steel, 1 Electronics, 1 Glass, 2 Wire | **Mk I**, 4 Alloys, 2 Electronics, 2 Glass | **Mk II**, 6 Advanced Alloys, 3 Electronics |
 
-The **sonar** pings every 2 seconds. It draws the walls it reaches in blue and marks minerals in yellow, only where no rock is in between. It does not tell which mineral it is, and it does not clear the fog: you have to go and look.
+**Veins:** when the drone passes by a vein, with no rock in between, that vein alone comes out of the fog, with its name: Iron, Nickel, Coal. Veins of a kind within 8 metres share one name. The names come back while the Harvest order (H) is in use, so you can mark only what you need. A name turns green when all the veins it stands for are marked.
+
+The **sonar** pings every 2 seconds. It draws the walls it reaches in blue and marks minerals, only where no rock is in between. It does not tell which mineral it is, and it does not clear the fog: you have to go and look. A **yellow dot** has never been seen, a **yellow ring** has been seen and left there, however far the drone is now, a **green dot** is marked to be mined: on the way back you can tell what you missed.
 
 | | Console | Bay Mk I | Bay Mk II |
 |---|---|---|---|
@@ -73,11 +76,15 @@ Any drone fits any bay.
 - The cable passes behind your own vessel instead of bending around it.
 - **Before you remove the mod**, throw the drones in a Trash Can, then demolish the console and the bay. Back up your save.
 
-Cable, battery, speed, light, strength of the bites and the chance of an attack (0 for never) can be changed in the mod settings.
+Cable, battery, speed, light, the distance at which veins are recognised, strength of the bites and the chance of an attack (0 for never) can be changed in the mod settings.
+
+## Other mods
+
+Not tested with every mod out there. If another mod changes the same part of the game, this one warns you. Please report it with the REPORT line from your `TorpediaML.log`.
 
 ## Install
 
-Unpack the `CED` folder of the download into `Documents\My Games\Torpedia\Mods`, start the game with `TorpediaML.exe` and turn on **C.E.D.**
+Unpack the download into `Documents\My Games\Torpedia\Mods`, start the game with `TorpediaML.exe` and turn on **C.E.D.**
 
 To build it yourself, extract the game references with `TorpediaML.exe --extract-refs <folder>` and run `compila.ps1`.
 

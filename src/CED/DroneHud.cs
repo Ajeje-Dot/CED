@@ -82,6 +82,19 @@ internal static class DroneHud
         return FAINT + (1f - FAINT) * Math.Clamp(MathF.Sqrt(x * x + y * y) / SOFT, 0f, 1f);
     }
 
+    /// <summary>The name of a vein, centred on a place, above or below it, in the letters of the readings, green if it will be mined. From 0 to 1: how strong.</summary>
+    internal static void Name(ImDrawListPtr draw, float2 place, bool below, float metre, string name, bool marked, float strength)
+    {
+        float half = ImGui.GetIO().DisplaySize.Y / (2f * MathF.Max(metre, 0.1f));
+        float size = MathF.Max(MIDDLE * ScaleAt(half), 14f) * UiMetrics.UiScale;
+        ImFontPtr font = TextStyles.Font(TextStyle.OverPicture);
+        ImGui.PushFont(font, size);
+        float width = ImGui.CalcTextSize(name).X;
+        ImGui.PopFont();
+        uint ink = ((marked ? GREEN : CREAM) & 0x00FFFFFFu) | ((uint)(Math.Clamp(strength, 0f, 1f) * 255f) << 24);
+        Write(draw, font, size, new float2(MathF.Round(place.X - width * 0.5f), MathF.Round(below ? place.Y : place.Y - size)), new Piece(name, MIDDLE, ink, true));
+    }
+
     /// <summary>The size of the text for a zoom, as half the height of the screen in metres.</summary>
     internal static float ScaleAt(float halfHeight) => Math.Clamp(NEAR / MathF.Max(halfHeight, 0.1f), LEAST, MOST);
 

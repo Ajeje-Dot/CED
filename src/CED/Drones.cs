@@ -75,7 +75,7 @@ internal static class DroneSees
             {
                 if (bay.State == DroneState.Out)
                 {
-                    eyes.Add(Add(bay.Position, DronePicture.Aim(bay), bay.Drone?.CedDef.Sight ?? 4f, bay.Drone?.CedDef.SightAhead ?? 8f));
+                    eyes.Add(Add(bay.Position, DronePicture.Aim(bay), bay.Drone?.CedDef.Sight ?? 4f, bay.Drone?.CedDef.SightAhead ?? 8f, Veins.Around(bay)));
                 }
             }
             DroneSight.Eyes = [.. eyes];
@@ -83,7 +83,7 @@ internal static class DroneSees
     }
 
     /// <summary>Where the drone is on the game's map of the fog, where it looks and how far it sees.</summary>
-    private static Eye Add(float2 at, float2 aim, float around, float ahead)
+    private static Eye Add(float2 at, float2 aim, float around, float ahead, float2[] veins)
     {
         // The same rounding the game uses.
         int x = (int)MathF.Floor(at.X + 0.25f), y = (int)MathF.Floor(at.Y + 0.25f);
@@ -95,12 +95,12 @@ internal static class DroneSees
         }
         (int mapX, int mapY) = VisibilitySystem.Map?.WorldToIndex(x, y) ?? (-1, -1);
         around = Math.Clamp(around, 2f, 10f);
-        return new Eye(mapX, mapY, MathF.Atan2(aim.Y, aim.X), around, Math.Clamp(ahead, around, 10f));
+        return new Eye(mapX, mapY, MathF.Atan2(aim.Y, aim.X), around, Math.Clamp(ahead, around, 10f), veins);
     }
 }
 
-/// <summary>A drone's eye: far along its headlight, near to the sides and behind. The angle is in radians.</summary>
-internal readonly record struct Eye(int X, int Y, float Aim, float Around, float Ahead)
+/// <summary>A drone's eye: far along its headlight, near to the sides and behind. The angle is in radians. And the veins it recognises.</summary>
+internal readonly record struct Eye(int X, int Y, float Aim, float Around, float Ahead, float2[] Veins)
 {
     // The headlight goes out 30 degrees from its middle: all the way up to there, then less and less.
     private const float FULL = 28f, NONE = 44f;
@@ -184,6 +184,27 @@ internal static class DroneSight
                 }
             }
         }
+        foreach (float2 vein in eye.Veins)
+        {
+            Uncover(vein);
+        }
+    }
+
+    /// <summary>Only what is around the middle of a vein, rock or not.</summary>
+    private static void Uncover(float2 vein)
+    {
+        int x = (int)MathF.Floor(vein.X), y = (int)MathF.Floor(vein.Y);
+        for (int i = -2; i <= 2; i++)
+        {
+            for (int j = -2; j <= 2; j++)
+            {
+                (int mapX, int mapY) = VisibilitySystem.Map.WorldToIndex(x + i, y + j);
+                if (VisibilitySystem.Map.InBounds(mapX, mapY) && VisibilitySystem.Map.InBounds(mapX + 1, mapY + 1))
+                {
+                    Show(x + i, y + j, vein.X, vein.Y, Veins.SHOWN * Veins.SHOWN);
+                }
+            }
+        }
     }
 }
 
@@ -231,6 +252,12 @@ internal static class DroneShines
                 added += lightSystem.TryAppendVisible(frame, in glow) ? 1 : 0;
                 added += lightSystem.TryAppendVisible(frame, in beam) ? 1 : 0;
             }
+            // Without some light a vein out of the headlight would be a black spot out of the fog.
+            foreach (float2 vein in Veins.Lit(GameTime.UnscaledElapsedTime))
+            {
+                Light2DInstance shine = LightStaging.BuildInstance(vein, 2.6f, 1.2f * bright, BEAM, 0.07f, 0f, 0f, 360f, cameraBounds, tileCountX, tileCountY);
+                added += lightSystem.TryAppendVisible(frame, in shine) ? 1 : 0;
+            }
         });
         __result += added;
     }
@@ -257,7 +284,7 @@ internal static class DronePicture
     /// <summary>From back to front: blades, drone, light in the dome, jet, sonar.</summary>
     private static readonly SpriteVisual[] Drone = [Blank(7), Blank(8), Blank(9), Blank(10), Blank(11)];
 
-    /// <summary>Where the drone looks: ahead, and a little up or down with its movement.</summary>
+    /// <summary>Where the headlight points: ahead, and up or down with the movement, also when the drone itself stays level.</summary>
     internal static float2 Aim(CedBay bay)
     {
         float slope = Math.Clamp(bay.Velocity.Y / 5f, -0.8f, 0.8f);
@@ -350,7 +377,6 @@ internal static class DronePicture
             // The vessel can lean: a docked drone is where the bay is drawn.
             float2 middle = docked ? VesselTilt.For(bay.Transform).ToDrawn(bay.Socket + CedBay.DockedPicture) : bay.Position;
             float scale = docked ? DOCKED : 1f;
-            float turn = docked ? 0f : Math.Clamp(bay.Velocity.Y / 5f, -1f, 1f) * (bay.FacesLeft ? -0.25f : 0.25f);
             // A little unsteady, as a stream is.
             float flicker = 0.85f + 0.15f * (float)Math.Sin(GameTime.UnscaledElapsedTime * 37.0);
             ushort blade = pictures.Blades.Length == 0 ? (ushort)0 : pictures.Blades[Math.Clamp((int)(bay.Turned * BLADE_PICTURES), 0, BLADE_PICTURES - 1)];
@@ -370,11 +396,9 @@ internal static class DronePicture
                 sprite.FrameId = frame;
                 sprite.FlipX = left;
                 sprite.Color = colour;
-                (float sin, float cos) = MathF.SinCos(turn);
-                float x = (left ? -offset.X : offset.X) * scale, y = offset.Y * scale;
-                sprite.CachedTransform.LocalPosition = middle + new float2(x * cos - y * sin, x * sin + y * cos);
+                // Always level: only the headlight turns.
+                sprite.CachedTransform.LocalPosition = middle + new float2(left ? -offset.X : offset.X, offset.Y) * scale;
                 sprite.CachedTransform.LocalScale = new float2(scale, scale);
-                sprite.CachedTransform.LocalRotation = turn;
             }
         }
     });
@@ -457,6 +481,7 @@ internal static class DroneText
                 bay.Sonar.Draw();
             }
         }
+        Drones.Safely("names of the veins", Veins.Draw);
         foreach (CedDrone drone in CedDrone.Lost)
         {
             float2 at = WorldDraw.WorldToScreen(drone.Transform.Position + new float2(0f, 0.8f));

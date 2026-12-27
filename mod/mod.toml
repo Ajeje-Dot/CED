@@ -1,7 +1,7 @@
 id = "ced"
 name = "C.E.D."
-version = "1.0.0"
-version_message = "First release. The console and the bay both need power: for the bay, bring a cable into the hull block above it. Back up your save first."
+version = "1.1.5"
+version_message = "Veins the drone passes by come out of the fog, with their name. The sonar tells apart what was never seen (dot), what was seen (ring) and what is marked with H (green). The drone flies level. Drones, bays and saves of 1.0.0 stay as they are."
 author = "ajeje"
 description = "Your new friend. He sees... he feels? C.E.D. is a Cave Explorer Drone. Build a C.E.D. console inside, a C.E.D. bay under the hull, both on the power network, and a drone at a bench; a sailor docks the drone in the bay. Put a sailor at the console, keep them selected, press R to leave the bay and fly with WASD. It lights up caves and clears the fog. On the cable its power never runs out; Q detaches it and it lives on its battery. The Mk I is for the coast and the shelf; the Mk II goes deep: it sees less, but its sonar draws the walls of the cave and marks minerals."
 assets = [
@@ -10,3 +10,6 @@ assets = [
 
 [torpediaml]
 required_version = "0.6.0"
+
+[torpediaml.github]
+url = "https://github.com/Ajeje-Dot/CED"
